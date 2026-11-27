@@ -2,17 +2,18 @@
 
 ## Purpose
 
-Basic Arch Linux Installation guide with Btrfs for the root filesystem (/), ext4 for /home, and Limine as the bootloader. 
+Basic Arch Linux Installation guide with `linux-lts` as a fallback kernel, `Btrfs` for the root filesystem (`/`), `ext4` for `/home`, and `Limine` as the bootloader. 
 It also covers setting up automatic snapshots of the root filesystem.
 
 ---
-# Boot the live environment
+## 1. Boot the live environment
+
+This guide is intended exclusively for systems booted in UEFI mode with secure boot disabled. 
+Arch Linux installation images do not support secure boot. 
+You will need to disable secure boot to boot the installation medium. If desired, Secure Boot can be set up after completing the installation.
 
 
->This guide is intended exclusively for systems booted in UEFI mode with secure boot disabled. Arch Linux installation images do not support secure boot. You will need to disable secure boot to boot the installation medium. If desired, Secure Boot can be set up after completing the installation.
-
-
-# Verify the boot mode
+## 2. Verify the boot mode
 
 
 ```
@@ -38,10 +39,11 @@ ls /sys/firmware/efi/efivars
 
 
 
->If the directory exists and displays its contents, the system was booted in UEFI mode. If it does not exist, reboot and start the Arch installation medium using its UEFI entry.
+> [!NOTE]
+> If the directory exists and displays its contents, the system was booted in UEFI mode. If it does not exist, reboot and start the Arch installation medium using its UEFI entry.
 
 ---
-# Temporarily change the font for the Linux virtual console:
+## 3. Temporarily change the font for the Linux virtual console:
 
 
 ```
@@ -49,7 +51,7 @@ setfont ter-v24b
 ```
 
 ---
-# Verify internet
+## 4. Verify internet
 
 
 ```
@@ -60,7 +62,7 @@ ping -c 3 archlinux.org
 >If it works, you're ready.
 
 ---
-# Identify the target disk where Arch Linux will be installed
+## 5. Identify the target disk where Arch Linux will be installed
 
 
 ```
@@ -81,7 +83,7 @@ For example:
 > Verify the disk model and capacity carefully. Selecting the wrong disk during partitioning or formatting can permanently destroy data.
 
 ---
-# Partition the disk
+## 6. Partition the disk
 
 
 Replace `<disk>` with your target disk:
@@ -109,7 +111,7 @@ Create a **GPT** partition table with:
 | Home                 | Remaining space    | Linux filesystem |
 
 ---
-# Format the partitions
+## 7. Format the partitions
 
 
 Replace the placeholders with the partitions created above:
@@ -133,7 +135,7 @@ mkfs.ext4 -L archhome /dev/nvme0n1p3
 
 
 ---
-# Create btrfs subvolume
+## 8. Create btrfs subvolume
 
 
 ```
@@ -146,7 +148,7 @@ umount /mnt
 ```
 
 ---
-# Mount the filesystems
+## 9. Mount the filesystems
 
 
 ```
@@ -160,7 +162,9 @@ mount /dev/<efi-partition> /mnt/boot
 ```
 
 
->`/home` resides on a separate `ext4` partition and is not included in btrfs snapshots. The `@snapshots` subvolume stores Snapper snapshots of the operating system only.
+> [!NOTE]
+> `/home` resides on a separate `ext4` partition and is not included in btrfs snapshots. 
+> The `@snapshots` subvolume stores Snapper snapshots of the operating system only.
 
 
 Check:
@@ -173,7 +177,7 @@ btrfs subvolume list /mnt
 ```
 
 ---
-# Install essential packages
+## 10. Install essential packages
 
 
 ```
@@ -186,10 +190,11 @@ pacstrap -K /mnt \
 ```
 
 
->**CPU microcode**: During `pacstrap`, add `intel-ucode` for an Intel processor or `amd-ucode` for an AMD processor. Install only the package that matches your CPU.
+> [!important]
+> **CPU microcode**: During `pacstrap`, add `intel-ucode` for an Intel processor or `amd-ucode` for an AMD processor. Install only the package that matches your CPU.
 
 ---
-# Fstab
+## 11. Fstab
 
 
 ```
@@ -197,7 +202,8 @@ genfstab -U /mnt >> /mnt/etc/fstab
 ```
 
 
->This generates an `fstab` file with **persistent block device naming** using `genfstab`.
+> [!NOTE]
+> This generates an `fstab` file with **persistent block device naming** using `genfstab`.
 
 
 Check:
@@ -208,7 +214,7 @@ cat /mnt/etc/fstab
 ```
 
 ---
-# Chroot
+## 12. Chroot
 
 
 ```
@@ -219,7 +225,7 @@ arch-chroot /mnt
 >At this point, you've successfully installed the base system onto the disk. The next steps are configuring the installed system so it can boot on its own.
 
 ---
-# zram-generator
+## 13. zram-generator
 
 
 ```
@@ -239,9 +245,9 @@ swap-priority = 100
 Save and exit (Ctrl + O, Enter, Ctrl + X).
 
 ---
-# Time
+## 14. Time
 
-Find your time zone:
+### 14.1 Find your time zone:
 
 
 ```
@@ -259,7 +265,7 @@ Asia/Tokyo
 ```
 
 
-Set the time zone by replacing `<Region>/<City>` with your correct time zone:
+### 14.2 Set the time zone by replacing `<Region>/<City>` with your correct time zone:
 
 
 ```
@@ -267,7 +273,7 @@ ln -sf /usr/share/zoneinfo/<Region>/<City> /etc/localtime
 ```
 
 
-Generate `/etc/adjtime`:
+### 14.3 Generate `/etc/adjtime`:
 
 
 ```
@@ -283,7 +289,7 @@ date
 ```
 
 ---
-# Localization
+## 15. Localization
 
 Open the file:
 
@@ -305,7 +311,7 @@ en_US.UTF-8 UTF-8
 
 Save and exit (Ctrl + O, Enter, Ctrl + X).
 
-## Generate the locales
+### 15.1 Generate the locales
 
 
 ```
@@ -325,7 +331,7 @@ Generating locales...
 ```
 
 
-## Set the default locale
+### 15.2 Set the default locale
 
 If you want your system in English, run:
 
@@ -351,10 +357,10 @@ LANG=en_US.UTF-8
 ```
 
 ---
-# Network configuration
+## 16. Network configuration
 
 
-Set the system hostname by creating the `/etc/hostname` file:
+### 16.1 Set the system hostname by creating the `/etc/hostname` file:
 
 
 ```
@@ -381,7 +387,7 @@ cat /etc/hostname
 ```
 
 
-## Configure /etc/hosts
+### 16.2 Configure /etc/hosts
 
 
 ```
@@ -424,7 +430,7 @@ Expected output:
 ```
 
 ---
-# Root password
+## 17. Root password
 
 
 ```
@@ -432,10 +438,11 @@ passwd
 ```
 
 
->You'll be prompted to enter and confirm a password. As you type, **nothing will appear on the screen**, this is normal in Linux.
+> [!NOTE]
+> You'll be prompted to enter and confirm a password. As you type, **nothing will appear on the screen**, this is normal in Linux.
 
 ---
-# Users and groups
+## 18. Users and groups
 
 Replace `<username>` with the desired username:
 
@@ -445,15 +452,16 @@ useradd -m -G wheel -s /bin/bash <username>
 ```
 
 
-What the options mean:
+> [!NOTE]
+> What the options mean:
+> 
+> `-m` = Create a home directory (/home/username)
+> 
+> `-G wheel` = Add the user to the wheel group (needed for sudo)
+>   
+> `-s /bin/bash` = Set Bash as the default shell
 
--m = Create a home directory (/home/username)
-
--G wheel = Add the user to the wheel group (needed for sudo)
-  
--s /bin/bash = Set Bash as the default shell
-
-## Set your user's password
+### 18.1 Set your user's password
 
 
 ```
@@ -463,7 +471,7 @@ passwd <username>
 
 Again, enter and confirm the password.
 
-## Allow the wheel group to use sudo
+### 18.2 Allow the wheel group to use sudo
 
 Open the sudoers file **using** **visudo** (never edit it directly with nano):
 
@@ -492,7 +500,8 @@ Remove the # so it becomes:
 Save and exit (Ctrl + O, Enter, Ctrl + X).
 
 
->visudo checks the file for syntax errors before saving, which helps prevent accidentally breaking sudo.
+> [!NOTE]
+> visudo checks the file for syntax errors before saving, which helps prevent accidentally breaking sudo.
 
 
 Verify:
@@ -505,7 +514,7 @@ id <username>
 >You should see that **username** belongs to the wheel group.
 
 ---
-# Boot loader
+## 19. Boot loader
 
 Switch to your newly created user account:
 
@@ -521,7 +530,7 @@ sudo pacman -S --needed git base-devel rust
 ```
 
 
-## Install limine-tool
+### 19.1 Install limine-tool
 
 
 ```
@@ -549,7 +558,8 @@ command -v limine-entry-tool
 
 
 
->You should get paths under `/usr/bin/`. The package provides these commands through a single `/usr/lib/limine/limine-tool` multicall executable.
+> [!NOTE]
+> You should get paths under `/usr/bin/`. The package provides these commands through a single `/usr/lib/limine/limine-tool` multicall executable.
 
 
 Return to root:
@@ -560,7 +570,7 @@ exit
 ```
 
 
-## Verify ESP detection
+### 19.2 Verify ESP detection
 
 
 ```
@@ -576,7 +586,7 @@ Expected:
 ```
 
 
-## Configure Limine
+### 19.3 Configure Limine
 
 First obtain the **PARTUUID** of the **btrfs root partition**:
 
@@ -610,12 +620,13 @@ FIND_BOOTLOADERS=no
 ```
 
 
->Replace YOUR_PARTUUID with the PARTUUID from blkid.
+> [!important]
+> Replace `YOUR_PARTUUID` with the `PARTUUID` from blkid.
 
 
 Save and exit (Ctrl + O, Enter, Ctrl + X).
 
-## Install Limine into the EFI System Partition
+### 19.4 Install Limine into the EFI System Partition
 
 
 ```
@@ -623,10 +634,11 @@ limine-install
 ```
 
 
->`limine-install` reads its configuration from `/etc/default/limine`. In this guide, `ESP_PATH=/boot` is configured beforehand so the correct EFI System Partition is used. If `ESP_PATH` is omitted, `limine-install` will attempt to detect the ESP automatically.
+> [!NOTE]
+> `limine-install` reads its configuration from `/etc/default/limine`. In this guide, `ESP_PATH=/boot` is configured beforehand so the correct EFI System Partition is used. If `ESP_PATH` is omitted, `limine-install` will attempt to detect the ESP automatically.
 
 
-## Generate the initial configuration and kernel entries:
+### 19.5 Generate the initial configuration and kernel entries:
 
 
 ```
@@ -643,13 +655,14 @@ efibootmgr --verbose
 ```
 
 
->The tool automatically creates entries for both `linux` and `linux-lts` using your current `mkinitcpio` presets. Future kernel updates regenerate the entries automatically.
+> [!NOTE]
+> The tool automatically creates entries for both `linux` and `linux-lts` using your current `mkinitcpio` presets. Future kernel updates regenerate the entries automatically.
 
 ---
-# General Desktop and Utilities
+## 20. General Desktop and Utilities
 
 
-## Functional Plasma desktop
+### 20.1 Functional Plasma desktop
 
 
 ```
@@ -658,14 +671,14 @@ pacman -S plasma-desktop plasma-login-manager plasma-pa \
     fastfetch power-profiles-daemon
 ```
 
-## Networking, firewall and audio
+### 20.2 Networking, firewall and audio
 
 
 ```
 pacman -S networkmanager plasma-nm firewalld plasma-firewall
 ```
 
-## Applications
+### 20.3 Applications
 
 
 ```
@@ -674,7 +687,7 @@ pacman -S firefox btop vlc kcalc okular
 pacman -S spectacle kinfocenter
 ```
 
-## Enable the required system services
+### 20.4 Enable the required system services
 
 
 ```
@@ -690,11 +703,11 @@ systemctl enable bluetooth.service
 ```
 
 ---
-# Graphics driver
+## 21. Graphics driver
 
 Before rebooting, install the graphics stack that matches your GPU. 
 
-## NVIDIA
+### 21.1 NVIDIA
 
 
 ```
@@ -702,10 +715,11 @@ nvidia-open-dkms nvidia-utils
 ```
 
 
->Only for **supported Turing and newer NVIDIA GPUs**. Older NVIDIA GPUs require the proprietary `nvidia` driver packages instead. 
+> [!NOTE]
+> Only for **supported Turing and newer NVIDIA GPUs**. Older NVIDIA GPUs require the proprietary `nvidia` driver packages instead. 
 
 
-## INTEL
+### 21.2 INTEL
 
 
 ```
@@ -713,7 +727,7 @@ mesa vulkan-intel
 ```
 
 
-## AMD
+### 21.3 AMD
 
 
 ```
@@ -721,7 +735,7 @@ mesa vulkan-radeon
 ```
 
 
-## Virtual Machine
+### 21.4 Virtual Machine
 
 
 ```
@@ -730,10 +744,11 @@ mesa mesa-utils
 
 
 
->Install **only the option appropriate for your hardware.**
+> [!NOTE]
+> Install **only the option appropriate for your hardware.**
 
 ---
-# Exit the chroot environment and reboot
+## 22. Exit the chroot environment and reboot
 
 
 ```
