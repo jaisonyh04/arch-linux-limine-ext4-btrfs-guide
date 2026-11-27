@@ -1,4 +1,4 @@
-# Arch Linux Installation Guide ext4
+# Arch Linux Installation Guide
 
 ## Purpose
 
