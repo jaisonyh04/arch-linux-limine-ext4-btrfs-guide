@@ -1,2 +1,751 @@
-# arch-linux-limine-ext4-btrfs-guide
-Arch Linux basic installation guide with Limine, Btrfs, and automated snapshots.
+## Purpose
+
+Step-by-step guide to installing Arch Linux with linux-lts as fallback kernel, the Limine bootloader, and a production-ready Btrfs layout. It covers Btrfs subvolumes, zram, KDE Plasma, networking, and a fully automated Limine configuration. It also includes essential system services and utilities.
+
+---
+# Boot the live environment
+
+
+>This guide is intended exclusively for systems booted in UEFI mode with secure boot disabled. Arch Linux installation images do not support secure boot. You will need to disable secure boot to boot the installation medium. If desired, Secure Boot can be set up after completing the installation.
+
+
+# Verify the boot mode
+
+
+```
+cat /sys/firmware/efi/fw_platform_size
+```
+
+
+Checking Boot Mode:
+
+- **UEFI Mode (64-bit):** If the command returns `64`, your system is booted in UEFI mode with a 64-bit x64 UEFI.
+
+- **UEFI Mode (32-bit):** If the command returns `32`, your system is booted in UEFI mode with a 32-bit IA32 UEFI.
+
+- **BIOS/CSM Mode:** If the command returns an error like `no such file or directory`, your system is booted in legacy BIOS mode. 
+
+
+Alternatively, you can check for the existence of EFI variables by listing the directory contents with:
+
+
+```
+ls /sys/firmware/efi/efivars
+```
+
+
+
+>If the directory exists and displays its contents, the system was booted in UEFI mode. If it does not exist, reboot and start the Arch installation medium using its UEFI entry.
+
+---
+# Temporarily change the font for the Linux virtual console:
+
+
+```
+setfont ter-v24b
+```
+
+---
+# Verify internet
+
+
+```
+ping -c 3 archlinux.org
+```
+
+
+>If it works, you're ready.
+
+---
+# Identify the target disk where Arch Linux will be installed
+
+
+```
+lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS,MODEL
+```
+
+
+For example:
+
+```
+/dev/nvme0n1
+/dev/sda
+/dev/vda
+```
+
+
+> [!important]
+> Verify the disk model and capacity carefully. Selecting the wrong disk during partitioning or formatting can permanently destroy data.
+
+---
+# Partition the disk
+
+
+Replace `<disk>` with your target disk:
+
+
+```
+cfdisk /dev/<disk>
+```
+
+
+Example:
+
+
+```
+cfdisk /dev/nvme0n1
+```
+
+
+Create a **GPT** partition table with:
+
+| Partition            | Size               | Type             |
+| -------------------- | ------------------ | ---------------- |
+| EFI System Partition | 2G                 | EFI System       |
+| Root (`/`)           | 100G (recommended) | Linux filesystem |
+| Home                 | Remaining space    | Linux filesystem |
+
+---
+# Format the partitions
+
+
+Replace the placeholders with the partitions created above:
+
+
+```
+mkfs.fat -F 32 /dev/<efi-partition>
+mkfs.btrfs -L archroot /dev/<root-partition>
+mkfs.ext4 -L archhome /dev/<home-partition>
+```
+
+
+Example for an **NVMe** drive:
+
+
+```
+mkfs.fat -F 32 /dev/nvme0n1p1
+mkfs.btrfs -L archroot /dev/nvme0n1p2
+mkfs.ext4 -L archhome /dev/nvme0n1p3
+```
+
+
+---
+# Create btrfs subvolume
+
+
+```
+mount /dev/<root-partition> /mnt
+
+btrfs subvolume create /mnt/@
+btrfs subvolume create /mnt/@snapshots
+
+umount /mnt
+```
+
+---
+# Mount the filesystems
+
+
+```
+mount -o subvol=@,compress=zstd,noatime /dev/<root-partition> /mnt
+
+mkdir -p /mnt/{boot,home,.snapshots}
+
+mount -o subvol=@snapshots,compress=zstd,noatime /dev/<root-partition> /mnt/.snapshots
+mount /dev/<home-partition> /mnt/home
+mount /dev/<efi-partition> /mnt/boot
+```
+
+
+>`/home` resides on a separate `ext4` partition and is not included in btrfs snapshots. The `@snapshots` subvolume stores Snapper snapshots of the operating system only.
+
+
+Check:
+
+
+```bash
+findmnt -R /mnt
+findmnt /mnt/home
+btrfs subvolume list /mnt
+```
+
+---
+# Install essential packages
+
+
+```
+pacstrap -K /mnt \
+  base base-devel git \
+  linux linux-headers \
+  linux-lts linux-lts-headers \
+  linux-firmware zram-generator vim nano sudo \
+  limine btrfs-progs efibootmgr
+```
+
+
+>**CPU microcode**: During `pacstrap`, add `intel-ucode` for an Intel processor or `amd-ucode` for an AMD processor. Install only the package that matches your CPU.
+
+---
+# Fstab
+
+
+```
+genfstab -U /mnt >> /mnt/etc/fstab
+```
+
+
+>This generates an `fstab` file with **persistent block device naming** using `genfstab`.
+
+
+Check:
+
+
+```
+cat /mnt/etc/fstab
+```
+
+---
+# Chroot
+
+
+```
+arch-chroot /mnt
+```
+
+
+>At this point, you've successfully installed the base system onto the disk. The next steps are configuring the installed system so it can boot on its own.
+
+---
+# zram-generator
+
+
+```
+nano /etc/systemd/zram-generator.conf
+```
+
+
+
+```
+[zram0] 
+zram-size = ram / 2 
+compression-algorithm = zstd 
+swap-priority = 100
+```
+
+
+Save and exit (Ctrl + O, Enter, Ctrl + X).
+
+---
+# Time
+
+Find your time zone:
+
+
+```
+timedatectl list-timezones
+```
+
+
+For example:
+
+
+```
+America/New_York 
+Europe/London 
+Asia/Tokyo
+```
+
+
+Set the time zone by replacing `<Region>/<City>` with your correct time zone:
+
+
+```
+ln -sf /usr/share/zoneinfo/<Region>/<City> /etc/localtime
+```
+
+
+Generate `/etc/adjtime`:
+
+
+```
+hwclock --systohc
+```
+
+
+Verify:
+
+
+```
+date
+```
+
+---
+# Localization
+
+Open the file:
+
+
+```
+nano /etc/locale.gen
+```
+
+
+Find the locales you want and uncomment them by removing the #.
+
+For an English system, uncomment:
+
+
+```
+en_US.UTF-8 UTF-8
+```
+
+
+Save and exit (Ctrl + O, Enter, Ctrl + X).
+
+## Generate the locales
+
+
+```
+locale-gen
+```
+
+
+You should see output similar to:
+
+
+```
+Generating locales...
+
+  en_US.UTF-8... done
+
+  Generation complete.
+```
+
+
+## Set the default locale
+
+If you want your system in English, run:
+
+
+```
+echo "LANG=en_US.UTF-8" > /etc/locale.conf
+```
+
+
+You can check the file with:
+
+
+```
+cat /etc/locale.conf
+```
+
+
+Expected output:
+
+
+```
+LANG=en_US.UTF-8
+```
+
+---
+# Network configuration
+
+
+Set the system hostname by creating the `/etc/hostname` file:
+
+
+```
+echo "<hostname>" > /etc/hostname
+```
+
+
+Replace `<hostname>` with the desired hostname.
+
+
+Example:
+
+
+```
+echo "archlinux" > /etc/hostname
+```
+
+
+Verify:
+
+
+```
+cat /etc/hostname
+```
+
+
+## Configure /etc/hosts
+
+
+```
+nano /etc/hosts
+```
+
+
+Add the following:
+
+
+```
+127.0.0.1   localhost
+
+::1         localhost
+
+127.0.1.1   <hostname>.localdomain <hostname>
+
+```
+
+
+Save and exit (Ctrl + O, Enter, Ctrl + X).
+
+Display the file:
+
+
+```
+cat /etc/hosts
+```
+
+
+Expected output:
+
+
+```
+127.0.0.1   localhost
+
+::1         localhost
+
+127.0.1.1   archlinux.localdomain archlinux
+```
+
+---
+# Root password
+
+
+```
+passwd
+```
+
+
+>You'll be prompted to enter and confirm a password. As you type, **nothing will appear on the screen**, this is normal in Linux.
+
+---
+# Users and groups
+
+Replace `<username>` with the desired username:
+
+
+```
+useradd -m -G wheel -s /bin/bash <username>
+```
+
+
+What the options mean:
+
+-m = Create a home directory (/home/username)
+
+-G wheel = Add the user to the wheel group (needed for sudo)
+  
+-s /bin/bash = Set Bash as the default shell
+
+## Set your user's password
+
+
+```
+passwd <username>
+```
+
+
+Again, enter and confirm the password.
+
+## Allow the wheel group to use sudo
+
+Open the sudoers file **using** **visudo** (never edit it directly with nano):
+
+
+```
+EDITOR=nano visudo
+```
+
+
+Find this line:
+
+
+```
+#%wheel ALL=(ALL:ALL) ALL
+```
+
+
+Remove the # so it becomes:
+
+
+```
+%wheel ALL=(ALL:ALL) ALL
+```
+
+
+Save and exit (Ctrl + O, Enter, Ctrl + X).
+
+
+>visudo checks the file for syntax errors before saving, which helps prevent accidentally breaking sudo.
+
+
+Verify:
+
+```
+id <username>
+```
+
+
+>You should see that **username** belongs to the wheel group.
+
+---
+# Boot loader
+
+Switch to your newly created user account:
+
+
+```
+su - <username>
+```
+
+
+
+```
+sudo pacman -S --needed git base-devel rust
+```
+
+
+## Install limine-tool
+
+
+```
+git clone https://github.com/CatOS-dev/limine-tool.git
+cd limine-tool/packaging/arch
+makepkg -si
+```
+
+
+
+Verify:
+
+
+```
+pacman -Q limine-tool
+```
+
+
+
+```
+command -v limine-install
+command -v limine-mkinitcpio
+command -v limine-entry-tool
+```
+
+
+
+>You should get paths under `/usr/bin/`. The package provides these commands through a single `/usr/lib/limine/limine-tool` multicall executable.
+
+
+Return to root:
+
+
+```
+exit
+```
+
+
+## Verify ESP detection
+
+
+```
+bootctl --print-esp-path
+```
+
+
+Expected:
+
+
+```
+/boot
+```
+
+
+## Configure Limine
+
+First obtain the **PARTUUID** of the **btrfs root partition**:
+
+
+```
+blkid -s PARTUUID -o value /dev/<root-partition>
+```
+
+
+```
+lsblk -o NAME,FSTYPE,PARTUUID,MOUNTPOINTS
+```
+
+
+Then create:
+
+
+```
+nano /etc/default/limine
+```
+
+
+with:
+
+
+```bash
+ESP_PATH=/boot
+KERNEL_CMDLINE[default]=root=PARTUUID=YOUR_PARTUUID rootflags=subvol=@ rw rootfstype=btrfs quiet
+KERNEL_CMDLINE[linux-lts]=root=PARTUUID=YOUR_PARTUUID rootflags=subvol=@ rw rootfstype=btrfs
+FIND_BOOTLOADERS=no
+```
+
+
+>Replace YOUR_PARTUUID with the PARTUUID from blkid.
+
+
+Save and exit (Ctrl + O, Enter, Ctrl + X).
+
+## Install Limine into the EFI System Partition
+
+
+```
+limine-install
+```
+
+
+>`limine-install` reads its configuration from `/etc/default/limine`. In this guide, `ESP_PATH=/boot` is configured beforehand so the correct EFI System Partition is used. If `ESP_PATH` is omitted, `limine-install` will attempt to detect the ESP automatically.
+
+
+## Generate the initial configuration and kernel entries:
+
+
+```
+limine-update
+```
+
+
+Verify:
+
+```
+limine-list 
+cat /boot/limine.conf 
+efibootmgr --verbose
+```
+
+
+>The tool automatically creates entries for both `linux` and `linux-lts` using your current `mkinitcpio` presets. Future kernel updates regenerate the entries automatically.
+
+---
+# General Desktop and Utilities
+
+
+## Functional Plasma desktop
+
+
+```
+pacman -S plasma-desktop plasma-login-manager plasma-pa \
+    kscreen breeze-gtk kde-gtk-config kwallet-pam \
+    fastfetch power-profiles-daemon
+```
+
+## Networking, firewall and audio
+
+
+```
+pacman -S networkmanager plasma-nm firewalld plasma-firewall
+```
+
+## Applications
+
+
+```
+pacman -S konsole dolphin ark kate gwenview
+pacman -S firefox btop vlc kcalc okular
+pacman -S spectacle kinfocenter
+```
+
+## Enable the required system services
+
+
+```
+systemctl enable NetworkManager.service firewalld.service plasmalogin.service power-profiles-daemon.service
+```
+
+
+>If you use Bluetooth, add:
+
+```
+pacman -S bluez bluez-utils bluedevil
+systemctl enable bluetooth.service
+```
+
+---
+# Graphics driver
+
+Before rebooting, install the graphics stack that matches your GPU. 
+
+## NVIDIA
+
+
+```
+nvidia-open-dkms nvidia-utils 
+```
+
+
+>Only for **supported Turing and newer NVIDIA GPUs**. Older NVIDIA GPUs require the proprietary `nvidia` driver packages instead. 
+
+
+## INTEL
+
+
+```
+mesa vulkan-intel
+```
+
+
+## AMD
+
+
+```
+mesa vulkan-radeon
+```
+
+
+## Virtual Machine
+
+
+```
+mesa mesa-utils
+```
+
+
+
+>Install **only the option appropriate for your hardware.**
+
+---
+# Exit the chroot environment and reboot
+
+
+```
+exit
+```
+
+
+
+```
+umount -R /mnt
+```
+
+
+
+```
+reboot
+```
+
