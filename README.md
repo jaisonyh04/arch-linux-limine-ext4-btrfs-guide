@@ -1,6 +1,9 @@
+# Arch Linux Installation Guide ext4
+
 ## Purpose
 
-Step-by-step guide to installing Arch Linux with linux-lts as fallback kernel, the Limine bootloader, and a production-ready Btrfs layout. It covers Btrfs subvolumes, zram, KDE Plasma, networking, and a fully automated Limine configuration. It also includes essential system services and utilities.
+Basic Arch Linux Installation guide with Btrfs for the root filesystem (/), ext4 for /home, and Limine as the bootloader. 
+It also covers setting up automatic snapshots of the root filesystem.
 
 ---
 # Boot the live environment
