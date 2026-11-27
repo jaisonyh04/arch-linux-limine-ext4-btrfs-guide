@@ -4,24 +4,26 @@ This guide picks up after you install Arch Linux with Btrfs for `/`, ext4 for `/
 It explains how to configure automatic Btrfs snapshots of the root filesystem.
 
 ---
-## 1. Preparation checks
+## 1. Verify the filesystem layout
 
 ```
-findmnt / /boot /.snapshots
-findmnt -no FSTYPE,OPTIONS /
-lsblk -o NAME,PATH,SIZE,FSTYPE,PARTUUID,MOUNTPOINTS
+for mountpoint in / /boot /home /.snapshots; do
+    findmnt --mountpoint "$mountpoint" -o TARGET,SOURCE,FSTYPE,OPTIONS
+done
+
 df -h /boot
 ```
 
 Confirm that:
 
-- `/` uses Btrfs with `subvol=/@`;
+- `/` uses Btrfs with `subvol=/@`.
+- `/.snapshots` uses Btrfs with `subvol=/@snapshots`.
+- `/home` is a separate ext4 mount.
+- `/boot` is the FAT32 EFI System Partition, shown as `vfat`, and has sufficient free space for boot files.
 
-- `/.snapshots` uses `subvol=/@snapshots`;
 
-- `/boot` is FAT32
-
-- the ESP has sufficient free space.
+> [!important]
+> If a mountpoint is missing or differs from this layout, check `/etc/fstab` before continuing.
 
 ---
 ## 2. Install Snapper, Pacman integration, and yay
@@ -214,31 +216,21 @@ ROOT_SNAPSHOTS_PATH="/@snapshots"
 
 
 > [!NOTE]
-> `ROOT_SNAPSHOTS_PATH="/@snapshots"` is required for this guide's independent top-level `@snapshots` layout. `MAX_SNAPSHOT_ENTRIES` limits the number of bootable snapshot entries on the ESP; increase it only after checking:
-
-
-```
-df -h /boot
-```
+> `ROOT_SNAPSHOTS_PATH="/@snapshots"` explicitly identifies the top-level Btrfs subvolume mounted at `/.snapshots`. 
+> `MAX_SNAPSHOT_ENTRIES` limits the number of bootable snapshots shown in Limine. 
+> Check available space with `df -h /boot` before raising the limit.
 
 ---
-## 9. Ensure that `/boot/limine.conf` contains the snapshot directory
-
-
-```
-cat /boot/limine.conf
-```
-
----
-## 10. Enable automatic synchronization
+## 9. Enable automatic synchronization
 
 
 ```
 sudo systemctl enable --now limine-snapper-sync.service
+systemctl is-active limine-snapper-sync.service
 ```
 
 ---
-## 11. Test Pacman snapshots
+## 10. Verify snapshot creation and boot entries
 
 Perform a normal system update:
 
@@ -248,17 +240,26 @@ sudo pacman -Syu
 ```
 
 
->Confirm that `snap-pac` created a pre/post pair and that `limine` synchronized it:
-
-
-```
+```bash
 sudo snapper -c root list
 sudo limine-snapper-list
-journalctl -u limine-snapper-sync.service --since today --no-pager
+sudo limine-list
 ```
 
+Confirm that Snapper lists a new pre/post pair, `limine-snapper-list` lists a bootable snapshot, and `limine-list` shows a corresponding menu entry.
+
+If the entry is missing, inspect the sync service log:
+
+```bash
+sudo journalctl -u limine-snapper-sync.service -b --no-pager
+```
+
+
+> [!NOTE]
+> To verify recovery, select the snapshot from the Limine menu in a test VM. After it boots, reboot into the normal `linux` entry and verify that `/` uses `subvol=/@` and `/home` is mounted as ext4. Test the `linux-lts` entry separately.
+
 ---
-## 12. Install btrfs-assistant and btrfsmaintenance
+## 11. Install btrfs-assistant and btrfsmaintenance
 
 
 ```

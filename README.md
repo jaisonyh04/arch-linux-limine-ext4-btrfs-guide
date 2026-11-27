@@ -2,17 +2,24 @@
 
 ## Purpose
 
-Basic Arch Linux Installation guide with `linux-lts` as a fallback kernel, `Btrfs` for the root filesystem (`/`), `ext4` for `/home`, and `Limine` as the bootloader. 
-It also covers setting up automatic snapshots of the root filesystem.
+This guide complements the ArchWiki Installation Guide by documenting a specific setup with `Btrfs` for `/`, `ext4` for `/home`, and `Limine` as the bootloader. 
+
+**The ArchWiki remains the primary reference for installing Arch Linux**.
+
+### Why this layout?
+- `Btrfs` for `/` supports automatic snapshots of the system, providing a recovery point if an update causes problems.
+- `ext4` for` /home` keeps personal files on a separate, mature filesystem, so rolling back the system leaves those files untouched.
+- Limine lets me boot the main or LTS kernel and, with limine-snapper-sync, select a bootable snapshot from the same menu.
 
 ---
 ## 1. Boot the live environment
 
-This guide is intended exclusively for systems booted in UEFI mode with secure boot disabled. 
-Arch Linux installation images do not support secure boot. 
-You will need to disable secure boot to boot the installation medium. If desired, Secure Boot can be set up after completing the installation.
+> [!Important]
+> This guide is intended exclusively for systems booted in UEFI mode with secure boot disabled. 
+> Arch Linux installation images do not support secure boot. 
+> You will need to disable secure boot to boot the installation medium. If desired, Secure Boot can be set up after completing the installation.
 
-
+---
 ## 2. Verify the boot mode
 
 
@@ -249,21 +256,13 @@ Save and exit (Ctrl + O, Enter, Ctrl + X).
 
 ### 14.1 Find your time zone:
 
-
-```
-timedatectl list-timezones
-```
-
-
+List the available regions, then list the cities in your region. 
 For example:
 
-
+```bash
+ls /usr/share/zoneinfo
+ls /usr/share/zoneinfo/America
 ```
-America/New_York 
-Europe/London 
-Asia/Tokyo
-```
-
 
 ### 14.2 Set the time zone by replacing `<Region>/<City>` with your correct time zone:
 
@@ -404,7 +403,6 @@ Add the following:
 ::1         localhost
 
 127.0.1.1   <hostname>.localdomain <hostname>
-
 ```
 
 
@@ -705,19 +703,20 @@ systemctl enable bluetooth.service
 ---
 ## 21. Graphics driver
 
-Before rebooting, install the graphics stack that matches your GPU. 
+Run the command that matches your hardware before rebooting.
 
 ### 21.1 NVIDIA
 
 
 ```
-nvidia-open-dkms nvidia-utils 
+pacman -S nvidia-open-dkms nvidia-utils 
 ```
 
-
 > [!NOTE]
-> Only for **supported Turing and newer NVIDIA GPUs**. Older NVIDIA GPUs require the proprietary `nvidia` driver packages instead. 
+> For supported Turing and newer GPUs, install the open NVIDIA kernel modules. 
+> The DKMS package builds modules for both `linux` and `linux-lts` using the headers installed earlier.
 
+For older GPUs, identify your model and select the matching package from: [https://wiki.archlinux.org/title/NVIDIA]()
 
 ### 21.2 INTEL
 
@@ -743,10 +742,6 @@ mesa mesa-utils
 ```
 
 
-
-> [!NOTE]
-> Install **only the option appropriate for your hardware.**
-
 ---
 ## 22. Exit the chroot environment and reboot
 
@@ -766,4 +761,10 @@ umount -R /mnt
 ```
 reboot
 ```
+
+
+
+> [!important]
+> **Next step**
+> After booting into the installed system, follow the [post-installation guide](Post-install.md) to set up automatic Btrfs snapshots and add bootable snapshots to the Limine menu.
 
