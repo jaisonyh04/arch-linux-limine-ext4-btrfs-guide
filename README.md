@@ -106,7 +106,7 @@ Create a **GPT** partition table with:
 
 | Partition            | Size               | Type             |
 | -------------------- | ------------------ | ---------------- |
-| EFI System Partition | 2G                 | EFI System       |
+| EFI System Partition | 4G                 | EFI System       |
 | Root (`/`)           | 100G (recommended) | Linux filesystem |
 | Home                 | Remaining space    | Linux filesystem |
 
