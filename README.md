@@ -4,7 +4,7 @@
 
 This guide complements the ArchWiki Installation Guide by documenting a specific setup with `Btrfs` for `/`, `ext4` for `/home`, and `Limine` as the bootloader. 
 
-> [!info]
+> [!IMPORTANT]
 > **The ArchWiki remains the primary reference for installing Arch Linux**: [Installation guide](https://wiki.archlinux.org/title/Installation_guide)
 
 ### Why this layout?
@@ -70,7 +70,7 @@ ping -c 3 archlinux.org
 
 >If it works, you're ready.
 
-> [!info]
+> [!NOTE]
 > How to connect using `iwctl `when using Wi-Fi: [iwctl](https://wiki.archlinux.org/title/Iwd#iwctl)
 
 ---
