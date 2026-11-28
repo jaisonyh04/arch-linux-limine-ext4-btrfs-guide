@@ -117,6 +117,9 @@ Create a **GPT** partition table with:
 | Root (`/`)           | 100G (recommended) | Linux filesystem |
 | Home                 | Remaining space    | Linux filesystem |
 
+<img width="1276" height="765" alt="Screenshot_20261127_163601" src="https://github.com/user-attachments/assets/3caa9cf0-314b-4c36-8a63-e8b14bd37f88" />
+
+
 ---
 ## 7. Format the partitions
 
@@ -139,6 +142,7 @@ mkfs.fat -F 32 /dev/nvme0n1p1
 mkfs.btrfs -L archroot /dev/nvme0n1p2
 mkfs.ext4 -L archhome /dev/nvme0n1p3
 ```
+<img width="1274" height="764" alt="Screenshot_20261127_164022" src="https://github.com/user-attachments/assets/98355240-06e2-41a7-a587-e7b7c426203d" />
 
 
 ---
@@ -597,6 +601,7 @@ blkid -s PARTUUID -o value /dev/<root-partition>
 ```
 lsblk -o NAME,FSTYPE,PARTUUID,MOUNTPOINTS
 ```
+<img width="685" height="50" alt="Screenshot_20261127_171306" src="https://github.com/user-attachments/assets/e287eff5-2820-40ea-9f40-61d8405e9910" />
 
 
 Then create:
@@ -620,6 +625,8 @@ FIND_BOOTLOADERS=no
 
 > [!important]
 > Replace `YOUR_PARTUUID` with the `PARTUUID` from blkid.
+
+<img width="1275" height="764" alt="Screenshot_20261127_171329" src="https://github.com/user-attachments/assets/f24a60b1-70d6-4ae7-9e0b-27caa6b98043" />
 
 
 Save and exit (Ctrl + O, Enter, Ctrl + X).
@@ -792,6 +799,10 @@ umount -R /mnt
 ```
 reboot
 ```
+<img width="1275" height="764" alt="Screenshot_20261127_172159" src="https://github.com/user-attachments/assets/2a18b603-1065-4404-b0e3-d76e637c1806" />
+<img width="1275" height="764" alt="Screenshot_20261127_172211" src="https://github.com/user-attachments/assets/c0ffe82a-54fc-4317-8d22-5803892a11f3" />
+<img width="1276" height="765" alt="Screenshot_20261127_172411" src="https://github.com/user-attachments/assets/b1bf8647-6490-4c09-a50a-1ea8dd47febf" />
+<img width="1276" height="766" alt="Screenshot_20261127_174343" src="https://github.com/user-attachments/assets/dca1007a-0994-430e-a27e-ac3db333feb5" />
 
 
 
