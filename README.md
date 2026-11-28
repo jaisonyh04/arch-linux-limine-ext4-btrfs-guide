@@ -746,7 +746,8 @@ pacman -S nvidia-open-dkms nvidia-utils
 > For supported Turing and newer GPUs, install the open NVIDIA kernel modules. 
 > The DKMS package builds modules for both `linux` and `linux-lts` using the headers installed earlier.
 
-For older GPUs, identify your model and select the matching package from: [https://wiki.archlinux.org/title/NVIDIA]()
+> [!IMPORTANT]
+> For older GPUs, identify your model and select the matching package from: [https://wiki.archlinux.org/title/NVIDIA]()
 
 ### 21.2 INTEL
 
