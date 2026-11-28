@@ -657,8 +657,38 @@ efibootmgr --verbose
 > The tool automatically creates entries for both `linux` and `linux-lts` using your current `mkinitcpio` presets. Future kernel updates regenerate the entries automatically.
 
 ---
-## 20. General Desktop and Utilities
+### 19.6 [OPTIONAL] Configure Limine boot menu
 
+```
+nano /boot/limine.conf
+```
+
+Remove the existing `default_entry:` line and add the following global options:
+
+```
+remember_last_entry: yes
+interface_resolution: 1920x1080
+```
+
+Place them **before the first boot entry**.
+
+Example output:
+
+```
+timeout: 3
+remember_last_entry: yes
+interface_resolution: 1920x1080
+```
+
+#### Explanation
+
+|Option|Function|
+|---|---|
+|`remember_last_entry: yes`|Remembers the last booted operating system using UEFI variables.|
+|`interface_resolution: 1920x1080`|Sets the Limine interface resolution to Full HD.|
+
+---
+## 20. General Desktop and Utilities
 
 ### 20.1 Functional Plasma desktop
 
@@ -722,7 +752,7 @@ For older GPUs, identify your model and select the matching package from: [https
 
 
 ```
-mesa vulkan-intel
+sudo pacman -S mesa vulkan-intel
 ```
 
 
@@ -730,7 +760,7 @@ mesa vulkan-intel
 
 
 ```
-mesa vulkan-radeon
+sudo pacman -S mesa vulkan-radeon
 ```
 
 
@@ -738,7 +768,7 @@ mesa vulkan-radeon
 
 
 ```
-mesa mesa-utils
+sudo pacman -S mesa mesa-utils
 ```
 
 
