@@ -4,12 +4,13 @@
 
 This guide complements the ArchWiki Installation Guide by documenting a specific setup with `Btrfs` for `/`, `ext4` for `/home`, and `Limine` as the bootloader. 
 
-**The ArchWiki remains the primary reference for installing Arch Linux**.
+**The ArchWiki remains the primary reference for installing Arch Linux**: [Installation guide](https://wiki.archlinux.org/title/Installation_guide)
 
 ### Why this layout?
 - `Btrfs` for `/` supports automatic snapshots of the system, providing a recovery point if an update causes problems.
 - `ext4` for` /home` keeps personal files on a separate, mature filesystem, so rolling back the system leaves those files untouched.
-- Limine lets me boot the main or LTS kernel and, with limine-snapper-sync, select a bootable snapshot from the same menu.
+- `Limine` provides boot entries for the main and LTS kernels.
+- `limine-snapper-sync` automatically adds boot entries to the Limine menu for Btrfs snapshots created by Snapper and removes those entries when the snapshots are deleted.
 
 ---
 ## 1. Boot the live environment
@@ -754,7 +755,7 @@ pacman -S nvidia-open-dkms nvidia-utils
 > The DKMS package builds modules for both `linux` and `linux-lts` using the headers installed earlier.
 
 > [!IMPORTANT]
-> For older GPUs, identify your model and select the matching package from: [https://wiki.archlinux.org/title/NVIDIA]()
+> For older GPUs, identify your model and select the matching package from the [ArchWiki NVIDIA page](https://wiki.archlinux.org/title/NVIDIA).
 
 ### 21.2 INTEL
 
