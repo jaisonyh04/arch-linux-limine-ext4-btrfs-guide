@@ -6,7 +6,7 @@ It explains how to configure automatic Btrfs snapshots of the root filesystem.
 ---
 ## 1. Verify the filesystem layout
 
-```
+```bash
 for mountpoint in / /boot /home /.snapshots; do
     findmnt --mountpoint "$mountpoint" -o TARGET,SOURCE,FSTYPE,OPTIONS
 done
@@ -30,7 +30,7 @@ Confirm that:
 
 ### 2.1 Snapper and Pacman integration
 
-```
+```bash
 sudo pacman -S --needed snapper snap-pac less
 ```
 
@@ -41,14 +41,14 @@ sudo pacman -S --needed snapper snap-pac less
 
 Verify:
 
-```
+```bash
 pacman -Q snapper snap-pac
 pacman -Ql snap-pac | grep '/usr/share/libalpm/hooks/'
 ```
 
 ### yay :
 
-```
+```bash
 git clone https://aur.archlinux.org/yay.git
 cd yay  
 makepkg -si
@@ -60,7 +60,7 @@ makepkg -si
 The installation guide already created `@snapshots`. Snapper must create it's initial configuration, but `/.snapshots` is currently occupied by that mount. 
 Reuse it as follows:
 
-```
+```bash
 sudo umount /.snapshots
 sudo rmdir /.snapshots
 sudo snapper -c root create-config /
@@ -70,13 +70,13 @@ sudo snapper -c root create-config /
 
 Verify the exact target before deleting it:
 
-```
+```bash
 sudo btrfs subvolume show /.snapshots
 ```
 
 >It must be the newly created `@/.snapshots` subvolume, not the independent `@snapshots` subvolume. Delete it and restore the mount defined in `fstab`:
 
-```
+```bash
 sudo btrfs subvolume delete /.snapshots
 sudo mkdir /.snapshots
 sudo mount /.snapshots
@@ -86,7 +86,7 @@ sudo chmod 0750 /.snapshots
 
 Verify:
 
-```
+```bash
 findmnt /.snapshots
 sudo snapper -c root list
 sudo btrfs subvolume show /.snapshots
@@ -99,7 +99,7 @@ sudo btrfs subvolume show /.snapshots
 
 Edit:
 
-```
+```bash
 sudo nano /etc/snapper/configs/root
 ```
 
@@ -122,13 +122,13 @@ EMPTY_PRE_POST_CLEANUP="yes"
 Enable automatic cleanup:
 
 
-```
+```bash
 sudo systemctl enable --now snapper-cleanup.timer
 ```
 
 Verify:
 
-```
+```bash
 systemctl status snapper-cleanup.timer
 sudo snapper -c root get-config
 ```
@@ -137,7 +137,7 @@ sudo snapper -c root get-config
 ## 5. Install limine-snapper-sync
 
 
-```
+```bash
 yay -S limine-snapper-sync
 ```
 
@@ -147,13 +147,13 @@ yay -S limine-snapper-sync
 `limine-tool` includes the btrfs snapshot overlay hooks. This installation uses traditional `mkinitcpio` hooks, so `btrfs-overlayfs` is the correct hook. 
 Inspect the current configuration:
 
-```
+```bash
 grep '^HOOKS=' /etc/mkinitcpio.conf
 ```
 
 Edit:
 
-```
+```bash
 sudo nano /etc/mkinitcpio.conf
 ```
 
@@ -173,7 +173,7 @@ HOOKS=(base udev autodetect microcode modconf kms keyboard keymap consolefont bl
 ## 7. Apply the Limine Tool configuration
 
 
-```
+```bash
 limine-update
 ```
 
@@ -185,7 +185,7 @@ limine-update
 Inspect everything before rebooting:
 
 
-```
+```bash
 sudo limine-list
 sudo sed -n '1,240p' /boot/limine.conf
 find /boot -maxdepth 4 -type f \
@@ -202,7 +202,7 @@ df -h /boot
 
 Review and edit:
 
-```
+```bash
 sudo nano /etc/limine-snapper-sync.conf
 ```
 
@@ -224,7 +224,7 @@ ROOT_SNAPSHOTS_PATH="/@snapshots"
 ## 9. Enable automatic synchronization
 
 
-```
+```bash
 sudo systemctl enable --now limine-snapper-sync.service
 systemctl is-active limine-snapper-sync.service
 ```
@@ -235,7 +235,7 @@ systemctl is-active limine-snapper-sync.service
 Perform a normal system update:
 
 
-```
+```bash
 sudo pacman -Syu
 ```
 
@@ -262,28 +262,28 @@ sudo journalctl -u limine-snapper-sync.service -b --no-pager
 ## 11. Install btrfs-assistant and btrfsmaintenance
 
 
-```
+```bash
 sudo pacman -S btrfs-assistant btrfsmaintenance
 ```
 
 ## btrfs-assistant
 
->`btrfs-assistant` is a graphical front-end for managing btrfs filesystems. It provides an easy interface to monitor filesystem health, browse and restore Snapper snapshots, manage subvolumes, run scrub and balance operations, and configure btrfs maintenance tasks without using the command line.
+`btrfs-assistant` is a graphical front-end for managing btrfs filesystems. It provides an easy interface to monitor filesystem health, browse and restore Snapper snapshots, manage subvolumes, run scrub and balance operations, and configure btrfs maintenance tasks without using the command line.
 
 ## btrfsmaintenance
 
->`btrfsmaintenance` is a collection of systemd services and timers that automates routine btrfs maintenance tasks. It periodically performs operations such as scrub (filesystem integrity verification), balance (reclaiming and redistributing allocated space), and optionally defragmentation, helping maintain filesystem health and performance over time.
+`btrfsmaintenance` is a collection of systemd services and timers that automates routine btrfs maintenance tasks. It periodically performs operations such as scrub (filesystem integrity verification), balance (reclaiming and redistributing allocated space), and optionally defragmentation, helping maintain filesystem health and performance over time.
 
 
 Verify:
 
 
-```
+```bash
 systemctl list-timers | grep btrfs
 ```
 
 
-```
+```bash
 systemctl status btrfs-scrub.timer
 systemctl status btrfs-balance.timer
 ```
