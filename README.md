@@ -1,6 +1,6 @@
 # Arch Linux Installation Guide
 
-## Purpose
+### Purpose
 
 This guide complements the ArchWiki Installation Guide by documenting a specific setup with `Btrfs` for `/`, `ext4` for `/home`, and `Limine` as the bootloader. 
 
@@ -12,6 +12,10 @@ This guide complements the ArchWiki Installation Guide by documenting a specific
 - `ext4` for` /home` keeps personal files on a separate, mature filesystem, so rolling back the system leaves those files untouched.
 - `Limine` provides boot entries for the main and LTS kernels.
 - `limine-snapper-sync` automatically adds boot entries to the Limine menu for Btrfs snapshots created by Snapper and removes those entries when the snapshots are deleted.
+
+### Troubleshooting
+
+For known issues and their solutions, refer to the [Troubleshooting guide](Troubleshooting.md).
 
 ---
 ## 1. Boot the live environment
