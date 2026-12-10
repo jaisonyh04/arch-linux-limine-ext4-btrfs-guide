@@ -227,7 +227,7 @@ systemctl --failed
 ```
 
 Confirm that all configured drives are mounted at their expected locations.
-<img width="1264" height="581" alt="image" src="https://github.com/user-attachments/assets/5d416607-ca04-4f76-93b2-ece639df1cd1" />
+<img width="1261" height="580" alt="image" src="https://github.com/user-attachments/assets/0cb578e6-1351-43a1-b474-082878079a55" />
 <img width="1315" height="284" alt="image" src="https://github.com/user-attachments/assets/17be5664-3cc8-40b5-bf37-952324c2f62f" />
 <img width="1315" height="400" alt="image" src="https://github.com/user-attachments/assets/1d28fa21-e66b-46f6-ace7-2e4e7c4b11e8" />
 
