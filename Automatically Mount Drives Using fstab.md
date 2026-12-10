@@ -127,7 +127,6 @@ UUID=<UUID> /mnt/data ntfs3 defaults,nofail,uid=1000,gid=1000,umask=022,windows_
 
 > [!NOTE]
 > - Replace `<UUID>` with the actual filesystem UUID and adjust the UID and GID accordingly.
-> - `windows_names` is an **NTFS mount option** that prevents Linux from creating files and directories with names that are incompatible with Windows.
 > - When sharing NTFS drives with Windows, disable Windows Fast Startup and avoid mounting hibernated filesystems in read-write mode.
 
 ---
