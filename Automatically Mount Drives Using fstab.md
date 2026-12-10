@@ -36,6 +36,7 @@ sudo mkfs.ext4 -L Games /dev/nvme0n1p1
 
 - `mkfs.ext4`: Creates an EXT4 filesystem.
 - `-L`: Assigns a filesystem label.
+- `Data` and `Games`: Filesystem labels.
 - `/dev/sda1` and `/dev/nvme0n1p1`: Target partitions.
 
 ---
