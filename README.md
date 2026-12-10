@@ -757,7 +757,7 @@ pacman -S plasma-desktop plasma-login-manager plasma-pa \
 
 
 ```bash
-pacman -S networkmanager plasma-nm firewalld plasma-firewall
+pacman -S networkmanager plasma-nm firewalld plasma-firewall pipewire-alsa
 ```
 
 ### 20.3 Applications
