@@ -129,8 +129,7 @@ UUID=<UUID> /mnt/data ntfs3 defaults,nofail,uid=1000,gid=1000,umask=022,windows_
 |`0 2`|Enables boot-time filesystem checks for secondary EXT4 partitions.|
 |`0 0`|Disables boot-time filesystem checks through `fstab`.|
 
-> [!NOTE]
-> These configurations follow the documented `fstab` conventions
+
 
 ---
 ## 5. Validate and Apply the Configuration
