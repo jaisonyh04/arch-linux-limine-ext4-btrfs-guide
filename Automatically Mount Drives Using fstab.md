@@ -1,29 +1,33 @@
 ### Purpose
 
-Configure persistent filesystem mounts on Arch Linux using `/etc/fstab`, ensuring that additional internal SSDs and HDDs are automatically mounted at boot without requiring manual intervention.
-Use filesystem UUIDs instead of device names such as `/dev/sdb1`, since device names may change between boots or hardware configurations.
+- Configure persistent filesystem mounts on Arch Linux using `/etc/fstab`, ensuring that additional internal SSDs and HDDs are automatically mounted at boot without requiring manual intervention.
+- Use filesystem UUIDs instead of device names such as `/dev/sdb1`, since device names may change between boots or hardware configurations.
 
 ---
-## 1. Verify the target partitions
+## 1. Identify and partition the target drives
 
 ```
 lsblk -o NAME,SIZE,FSTYPE,LABEL,UUID,MOUNTPOINTS
 ```
 
-Alternatively, retrieve filesystem identifiers using:
+Open `cfdisk` for each drive:
 
 ```
-sudo blkid
+sudo cfdisk /dev/sda
+sudo cfdisk /dev/nvme0n1
 ```
 
-Identify the partitions you want to mount and record their:
+For each drive:
 
-- Filesystem UUID.
-- Filesystem type (`ext4`, `btrfs`, `ntfs`, etc.).
-- Intended mount point.
+1. Select `gpt` if prompted to choose a partition table.
+2. Select **Free space** → **New**.
+3. Allocate the desired partition size.
+4. Set the partition type to **Linux filesystem**.
+5. Select **Write** and type `yes` to confirm.
+6. Select **Quit**.
 
 ---
-## 2. Create the EXT4 filesystems
+## 2. Format the partitions
 
 ```
 sudo mkfs.ext4 -L Data /dev/sda1
@@ -57,7 +61,20 @@ Example directory structure:
 ```
 
 ---
-## 4. Configure `/etc/fstab`
+## 4. Verify the target partitions
+
+```
+lsblk -o NAME,SIZE,FSTYPE,LABEL,UUID,MOUNTPOINTS
+```
+
+Identify the partitions you want to mount and record their:
+
+- Filesystem UUID.
+- Filesystem type (`ext4`, `btrfs`, `ntfs`, etc.).
+- Intended mount point.
+
+---
+## 5. Configure `/etc/fstab`
 
 Open the filesystem table:
 
@@ -79,7 +96,6 @@ Each entry contains six fields:
 |`options`|Mount behavior and permissions.|
 |`dump`|Legacy backup flag, normally `0`.|
 |`fsck`|Filesystem check order at boot.|
-
 ### EXT4 drives
 
 ```
@@ -93,7 +109,7 @@ UUID=<UUID> /mnt/games ext4 defaults,nofail 0 2
 ### Btrfs drives
 
 ```
-# Backup drive
+# Data drive
 UUID=<UUID> /mnt/backup btrfs defaults,nofail 0 0
 ```
 
@@ -108,7 +124,7 @@ id
 Add the corresponding entry:
 
 ```
-# Windows shared drive
+# Windows shared drive / Backup drive
 UUID=<UUID> /mnt/data ntfs3 defaults,nofail,uid=1000,gid=1000,umask=022,windows_names 0 0
 ```
 
@@ -128,10 +144,8 @@ UUID=<UUID> /mnt/data ntfs3 defaults,nofail,uid=1000,gid=1000,umask=022,windows_
 |`0 2`|Enables boot-time filesystem checks for secondary EXT4 partitions.|
 |`0 0`|Disables boot-time filesystem checks through `fstab`.|
 
-
-
 ---
-## 5. Validate and Apply the Configuration
+## 6. Validate and Apply the Configuration
 
 1. Reload the systemd configuration:
 
@@ -163,7 +177,7 @@ sudo mount -av
 4. Resolve any configuration errors before rebooting.
 
 ---
-## 6. Configure Filesystem Ownership
+## 7. Configure Filesystem Ownership
 
 For personal EXT4 or Btrfs drives, inspect the existing ownership after mounting:
 
@@ -179,12 +193,12 @@ sudo chown "$USER:$(id -gn)" /mnt/games
 sudo chown "$USER:$(id -gn)" /mnt/backup
 ```
 
-Only run these commands against successfully mounted Linux filesystems that you intend to own.
-
-For NTFS, ownership is configured through the `uid` and `gid` mount options instead.
+> [!important]
+> - Only run these commands against successfully mounted **Linux filesystems** that you intend to own.
+> - For **NTFS**, ownership is configured through the `uid` and `gid` mount options instead.
 
 ---
-## 7. Verify the Mounted Filesystems
+## 8. Verify the Mounted Filesystems
 
 ```
 lsblk -f
@@ -212,7 +226,7 @@ rm /mnt/data/.mount-test
 Repeat for the other writable drives as necessary.
 
 ---
-## 8. Verify Persistent Mounting After Reboot
+## 9. Verify Persistent Mounting After Reboot
 
 ```
 sudo reboot
@@ -227,6 +241,7 @@ systemctl --failed
 ```
 
 Confirm that all configured drives are mounted at their expected locations.
+
 <img width="1261" height="580" alt="image" src="https://github.com/user-attachments/assets/0cb578e6-1351-43a1-b474-082878079a55" />
 <img width="1315" height="284" alt="image" src="https://github.com/user-attachments/assets/17be5664-3cc8-40b5-bf37-952324c2f62f" />
 <img width="1315" height="400" alt="image" src="https://github.com/user-attachments/assets/1d28fa21-e66b-46f6-ace7-2e4e7c4b11e8" />
