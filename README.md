@@ -742,22 +742,22 @@ path: uuid(ba060629-7389-49c0-a269-1b8d656a4aa7):/EFI/Microsoft/Boot/bootmgfw.ef
 |`interface_resolution: 1920x1080`|Sets the Limine interface resolution to Full HD.|
 
 ---
-## 20. General Desktop and Utilities
+## 20. General Desktop & Utilities
 
 ### 20.1 Functional Plasma desktop
 
 
 ```bash
 pacman -S plasma-desktop plasma-login-manager plasma-pa \
-    kscreen breeze-gtk kde-gtk-config kwallet-pam \
+    pipewire-alsa kscreen breeze-gtk kde-gtk-config kwallet-pam \
     fastfetch power-profiles-daemon
 ```
 
-### 20.2 Networking, firewall and audio
+### 20.2 Networking & firewall
 
 
 ```bash
-pacman -S networkmanager plasma-nm firewalld plasma-firewall pipewire-alsa
+pacman -S networkmanager plasma-nm firewalld plasma-firewall 
 ```
 
 ### 20.3 Applications
