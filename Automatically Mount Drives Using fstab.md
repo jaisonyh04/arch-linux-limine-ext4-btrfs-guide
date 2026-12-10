@@ -114,7 +114,6 @@ UUID=<UUID> /mnt/data ntfs3 defaults,nofail,uid=1000,gid=1000,umask=022,windows_
 
 > [!NOTE]
 > - Replace `<UUID>` with the actual filesystem UUID and adjust the UID and GID accordingly.
-> - When sharing NTFS drives with Windows, disable Windows Fast Startup and avoid mounting hibernated filesystems in read-write mode.
 
 ### Mount options explained
 
