@@ -79,20 +79,7 @@ Each entry contains six fields:
 |`options`|Mount behavior and permissions.|
 |`dump`|Legacy backup flag, normally `0`.|
 |`fsck`|Filesystem check order at boot.|
-### Mount options explained
 
-|Option|Purpose|
-|---|---|
-|`defaults`|Standard filesystem mount behavior.|
-|`nofail`|Allows boot to continue if the drive is unavailable.|
-|`uid=1000`|Assigns user ownership for NTFS.|
-|`gid=1000`|Assigns group ownership for NTFS.|
-|`umask=022`|Restricts write permissions for other users.|
-|`windows_names`|Prevents filenames incompatible with Windows.|
-|`0 2`|Enables boot-time filesystem checks for secondary EXT4 partitions.|
-|`0 0`|Disables boot-time filesystem checks through `fstab`.|
-
-These configurations follow the documented `fstab` conventions
 ### EXT4 drives
 
 ```
@@ -129,6 +116,20 @@ UUID=<UUID> /mnt/data ntfs3 defaults,nofail,uid=1000,gid=1000,umask=022,windows_
 > - Replace `<UUID>` with the actual filesystem UUID and adjust the UID and GID accordingly.
 > - When sharing NTFS drives with Windows, disable Windows Fast Startup and avoid mounting hibernated filesystems in read-write mode.
 
+### Mount options explained
+
+|Option|Purpose|
+|---|---|
+|`defaults`|Standard filesystem mount behavior.|
+|`nofail`|Allows boot to continue if the drive is unavailable.|
+|`uid=1000`|Assigns user ownership for NTFS.|
+|`gid=1000`|Assigns group ownership for NTFS.|
+|`umask=022`|Restricts write permissions for other users.|
+|`windows_names`|Prevents filenames incompatible with Windows.|
+|`0 2`|Enables boot-time filesystem checks for secondary EXT4 partitions.|
+|`0 0`|Disables boot-time filesystem checks through `fstab`.|
+
+These configurations follow the documented `fstab` conventions
 ---
 ## 5. Validate and Apply the Configuration
 
