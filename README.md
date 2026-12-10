@@ -138,8 +138,8 @@ Replace the placeholders with the partitions created above:
 
 ```
 mkfs.fat -F 32 /dev/<efi-partition>
-mkfs.btrfs -L archroot /dev/<root-partition>
-mkfs.ext4 -L archhome /dev/<home-partition>
+mkfs.btrfs -L Root /dev/<root-partition>
+mkfs.ext4 -L Home /dev/<home-partition>
 ```
 
 
