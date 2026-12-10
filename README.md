@@ -29,7 +29,7 @@ For known issues and their solutions, refer to the [Troubleshooting guide](Troub
 ## 2. Verify the boot mode
 
 
-```
+```bash
 cat /sys/firmware/efi/fw_platform_size
 ```
 
