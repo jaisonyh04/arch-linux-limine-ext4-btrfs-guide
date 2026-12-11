@@ -14,7 +14,6 @@ This guide complements the ArchWiki Installation Guide by documenting a specific
 - `limine-snapper-sync` automatically adds boot entries to the Limine menu for Btrfs snapshots created by Snapper and removes those entries when the snapshots are deleted.
 
 ### Troubleshooting
-
 For known issues and their solutions, refer to the [Troubleshooting guide](https://github.com/jaisonyh04/arch-linux-limine-ext4-btrfs-guide/blob/main/02%20-%20Troubleshooting.md).
 
 ---
@@ -53,7 +52,6 @@ ls /sys/firmware/efi/efivars
 ---
 ## 3. Temporarily change the font for the Linux virtual console:
 
-
 ```bash
 setfont ter-v24b
 ```
@@ -61,11 +59,9 @@ setfont ter-v24b
 ---
 ## 4. Verify internet
 
-
 ```bash
 ping -c 3 archlinux.org
 ```
-
 
 >If it works, you're ready.
 
@@ -75,11 +71,9 @@ ping -c 3 archlinux.org
 ---
 ## 5. Identify the target disk where Arch Linux will be installed
 
-
 ```bash
 lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS,MODEL
 ```
-
 
 For example:
 
@@ -88,10 +82,6 @@ For example:
 /dev/sda
 /dev/vda
 ```
-
-
-> [!important]
-> Verify the disk model and capacity carefully. Selecting the wrong disk during partitioning or formatting can permanently destroy data.
 
 ---
 ## 6. Partition the disk
@@ -106,10 +96,10 @@ Replace `<disk>` with your target disk:
 cfdisk /dev/<disk>
 ```
 
-Example for an **vda** drive:
+Example for a VirtIO virtual disk (`/dev/vda`):
 
 ```bash
-cfdisk /dev/vda1
+cfdisk /dev/vda
 ```
 
 Create a **GPT** partition table with:
@@ -125,7 +115,6 @@ Create a **GPT** partition table with:
 
 ---
 ## 7. Format the partitions
-
 Replace the placeholders with the partitions created above:
 
 ```bash
@@ -134,19 +123,18 @@ mkfs.btrfs -L Root /dev/<root-partition>
 mkfs.ext4 -L Home /dev/<home-partition>
 ```
 
-Example for an **vda** drive:
+Example for a VirtIO virtual disk (`/dev/vda`):
 
 ```bash
 mkfs.fat -F 32 /dev/vda1
-mkfs.btrfs -L archroot /dev/vda2
-mkfs.ext4 -L archhome /dev/vda3
+mkfs.btrfs -L Root /dev/vda2
+mkfs.ext4 -L Home /dev/vda3
 ```
 <img width="1274" height="764" alt="Screenshot_20261127_164022" src="https://github.com/user-attachments/assets/98355240-06e2-41a7-a587-e7b7c426203d" />
 
 
 ---
 ## 8. Create btrfs subvolume
-
 
 ```bash
 mount /dev/<root-partition> /mnt
@@ -159,7 +147,6 @@ umount /mnt
 
 ---
 ## 9. Mount the filesystems
-
 
 ```bash
 mount -o subvol=@,compress=zstd,noatime /dev/<root-partition> /mnt
@@ -176,9 +163,7 @@ mount /dev/<efi-partition> /mnt/boot
 > `/home` resides on a separate `ext4` partition and is not included in btrfs snapshots. 
 > The `@snapshots` subvolume stores Snapper snapshots of the operating system only.
 
-
 Check:
-
 
 ```bash
 findmnt -R /mnt
@@ -189,14 +174,12 @@ btrfs subvolume list /mnt
 ---
 ## 10. Install essential packages
 
-
 ```bash
 pacstrap -K /mnt \
-  base base-devel git \
-  linux linux-headers \
+  base linux linux-headers \
   linux-lts linux-lts-headers \
-  linux-firmware zram-generator vim nano sudo \
-  limine btrfs-progs efibootmgr less
+  linux-firmware zram-generator nano sudo \
+  limine btrfs-progs efibootmgr
 ```
 
 
@@ -206,7 +189,6 @@ pacstrap -K /mnt \
 ---
 ## 11. Fstab
 
-
 ```bash
 genfstab -U /mnt >> /mnt/etc/fstab
 ```
@@ -215,9 +197,7 @@ genfstab -U /mnt >> /mnt/etc/fstab
 > [!NOTE]
 > This generates an `fstab` file with **persistent block device naming** using `genfstab`.
 
-
-Check:
-
+Verify:
 
 ```bash
 cat /mnt/etc/fstab
@@ -226,23 +206,16 @@ cat /mnt/etc/fstab
 ---
 ## 12. Chroot
 
-
 ```bash
 arch-chroot /mnt
 ```
 
-
->At this point, you've successfully installed the base system onto the disk. The next steps are configuring the installed system so it can boot on its own.
-
 ---
 ## 13. zram-generator
-
 
 ```bash
 nano /etc/systemd/zram-generator.conf
 ```
-
-
 
 ```
 [zram0] 
@@ -251,13 +224,12 @@ compression-algorithm = zstd
 swap-priority = 100
 ```
 
-
 Save and exit (**Ctrl** `+` **O** → **Enter** → **Ctrl** `+` **X**).
 
 ---
 ## 14. Time
 
-### 14.1 Find your time zone:
+### Find your time zone
 
 List the available regions, then list the cities in your region. 
 For example:
@@ -267,24 +239,19 @@ ls /usr/share/zoneinfo
 ls /usr/share/zoneinfo/America
 ```
 
-### 14.2 Set the time zone by replacing `<Region>/<City>` with your correct time zone:
-
+### Set the time zone by replacing `<Region>/<City>` with your correct time zone
 
 ```bash
 ln -sf /usr/share/zoneinfo/<Region>/<City> /etc/localtime
 ```
 
-
-### 14.3 Generate `/etc/adjtime`:
-
+### Generate `/etc/adjtime`
 
 ```bash
 hwclock --systohc
 ```
 
-
 Verify:
-
 
 ```bash
 date
@@ -293,36 +260,25 @@ date
 ---
 ## 15. Localization
 
-Open the file:
-
-
 ```bash
 nano /etc/locale.gen
 ```
 
-
-Find the locales you want and uncomment them by removing the #.
-
 For an English system, uncomment:
-
 
 ```
 en_US.UTF-8 UTF-8
 ```
 
+Save and exit (**Ctrl** `+` **O** → **Enter** → **Ctrl** `+` **X**).
 
-Save and exit (Ctrl + O, Enter, Ctrl + X).
-
-### 15.1 Generate the locales
-
+### Generate the locales
 
 ```bash
 locale-gen
 ```
 
-
-You should see output similar to:
-
+Expected output:
 
 ```
 Generating locales...
@@ -332,27 +288,20 @@ Generating locales...
   Generation complete.
 ```
 
-
-### 15.2 Set the default locale
-
+### Set the default locale
 If you want your system in English, run:
-
 
 ```bash
 echo "LANG=en_US.UTF-8" > /etc/locale.conf
 ```
 
-
-You can check the file with:
-
+Verify:
 
 ```bash
 cat /etc/locale.conf
 ```
 
-
 Expected output:
-
 
 ```
 LANG=en_US.UTF-8
@@ -361,44 +310,33 @@ LANG=en_US.UTF-8
 ---
 ## 16. Network configuration
 
-
-### 16.1 Set the system hostname by creating the `/etc/hostname` file:
-
+### Set the system hostname by creating the `/etc/hostname` file
 
 ```bash
 echo "<hostname>" > /etc/hostname
 ```
 
-
 Replace `<hostname>` with the desired hostname.
 
-
 Example:
-
 
 ```bash
 echo "archlinux" > /etc/hostname
 ```
 
-
 Verify:
-
 
 ```bash
 cat /etc/hostname
 ```
 
-
-### 16.2 Configure /etc/hosts
-
+### Configure /etc/hosts
 
 ```bash
 nano /etc/hosts
 ```
 
-
-Add the following:
-
+Configure:
 
 ```
 127.0.0.1   localhost
@@ -408,19 +346,15 @@ Add the following:
 127.0.1.1   <hostname>.localdomain <hostname>
 ```
 
+Save and exit (**Ctrl** `+` **O** → **Enter** → **Ctrl** `+` **X**).
 
-Save and exit (Ctrl + O, Enter, Ctrl + X).
-
-Display the file:
-
+Verify:
 
 ```bash
 cat /etc/hosts
 ```
 
-
-Expected output:
-
+Example output:
 
 ```
 127.0.0.1   localhost
@@ -433,11 +367,9 @@ Expected output:
 ---
 ## 17. Root password
 
-
 ```bash
 passwd
 ```
-
 
 > [!NOTE]
 > You'll be prompted to enter and confirm a password. As you type, **nothing will appear on the screen**, this is normal in Linux.
@@ -447,11 +379,9 @@ passwd
 
 Replace `<username>` with the desired username:
 
-
 ```bash
 useradd -m -G wheel -s /bin/bash <username>
 ```
-
 
 > [!NOTE]
 > What the options mean:
@@ -462,48 +392,35 @@ useradd -m -G wheel -s /bin/bash <username>
 >   
 > `-s /bin/bash` = Set Bash as the default shell
 
-### 18.1 Set your user's password
-
+### Set your user's password
 
 ```bash
 passwd <username>
 ```
 
-
 Again, enter and confirm the password.
 
-### 18.2 Allow the wheel group to use sudo
+### Allow the wheel group to use sudo
 
 Open the sudoers file **using** **visudo** (never edit it directly with nano):
-
 
 ```bash
 EDITOR=nano visudo
 ```
 
-
 Find this line:
-
 
 ```
 #%wheel ALL=(ALL:ALL) ALL
 ```
 
-
 Remove the # so it becomes:
-
 
 ```
 %wheel ALL=(ALL:ALL) ALL
 ```
 
-
-Save and exit (Ctrl + O, Enter, Ctrl + X).
-
-
-> [!NOTE]
-> visudo checks the file for syntax errors before saving, which helps prevent accidentally breaking sudo.
-
+Save and exit (**Ctrl** `+` **O** → **Enter** → **Ctrl** `+` **X**).
 
 Verify:
 
@@ -511,28 +428,26 @@ Verify:
 id <username>
 ```
 
+Example output:
 
->You should see that **username** belongs to the wheel group.
+```
+uid=1000(<username>) gid=1000(<username>) groups=1000(<username>),998(wheel)
+```
 
 ---
 ## 19. Boot loader
 
 Switch to your newly created user account:
 
-
 ```bash
 su - <username>
 ```
 
-
-
 ```bash
-sudo pacman -S --needed git base-devel rust
+sudo pacman -S --needed git base-devel less rust
 ```
 
-
-### 19.1 Install limine-tool
-
+### Install limine-tool
 
 ```bash
 git clone https://github.com/CatOS-dev/limine-tool.git
@@ -541,79 +456,50 @@ less PKGBUILD
 makepkg -si
 ```
 
-
-
 Verify:
-
 
 ```bash
 pacman -Q limine-tool
 ```
 
-
-
-```bash
-command -v limine-install
-command -v limine-mkinitcpio
-command -v limine-entry-tool
-```
-
-
-
-> [!NOTE]
-> You should get paths under `/usr/bin/`. The package provides these commands through a single `/usr/lib/limine/limine-tool` multicall executable.
-
-
 Return to root:
-
 
 ```bash
 exit
 ```
 
-
-### 19.2 Verify ESP detection
-
+### Verify ESP detection
 
 ```bash
 bootctl --print-esp-path
 ```
 
-
-Expected:
-
+Expected otput:
 
 ```
 /boot
 ```
 
-
-### 19.3 Configure Limine
+### Configure Limine
 
 First obtain the **PARTUUID** of the **btrfs root partition**:
-
 
 ```bash
 blkid -s PARTUUID -o value /dev/<root-partition>
 ```
-
 
 ```bash
 lsblk -o NAME,FSTYPE,PARTUUID,MOUNTPOINTS
 ```
 <img width="685" height="50" alt="Screenshot_20261127_171306" src="https://github.com/user-attachments/assets/e287eff5-2820-40ea-9f40-61d8405e9910" />
 
-
 Then create:
-
 
 ```bash
 nano /etc/default/limine
 ```
 
-
-with:
-
+Configure the following settings:
 
 ```bash
 ESP_PATH=/boot
@@ -629,10 +515,9 @@ FIND_BOOTLOADERS=no
 <img width="1275" height="764" alt="Screenshot_20261127_171329" src="https://github.com/user-attachments/assets/f24a60b1-70d6-4ae7-9e0b-27caa6b98043" />
 
 
-Save and exit (Ctrl + O, Enter, Ctrl + X).
+Save and exit (**Ctrl** `+` **O** → **Enter** → **Ctrl** `+` **X**).
 
-### 19.4 Install Limine into the EFI System Partition
-
+### Install Limine into the EFI System Partition
 
 ```bash
 limine-install
@@ -640,16 +525,13 @@ limine-install
 
 
 > [!NOTE]
-> `limine-install` reads its configuration from `/etc/default/limine`. In this guide, `ESP_PATH=/boot` is configured beforehand so the correct EFI System Partition is used. If `ESP_PATH` is omitted, `limine-install` will attempt to detect the ESP automatically.
+> `limine-install` reads its configuration from `/etc/default/limine`. 
 
-
-### 19.5 Generate the initial configuration and kernel entries:
-
+### Generate the initial configuration and kernel entries:
 
 ```bash
 limine-update
 ```
-
 
 Verify:
 
@@ -664,7 +546,7 @@ efibootmgr --verbose
 > The tool automatically creates entries for both `linux` and `linux-lts` using your current `mkinitcpio` presets. Future kernel updates regenerate the entries automatically.
 
 ---
-### 19.6 [OPTIONAL] Configure Limine boot menu
+### [OPTIONAL] Configure Limine boot menu
 
 ```bash
 nano /boot/limine.conf
@@ -679,7 +561,7 @@ interface_resolution: 1920x1080
 
 Place them **before the first boot entry**.
 
-Save and exit (Ctrl + O, Enter, Ctrl + X).
+Save and exit (**Ctrl** `+` **O** → **Enter** → **Ctrl** `+` **X**).
 
 Verify:
 
@@ -736,24 +618,21 @@ path: uuid(ba060629-7389-49c0-a269-1b8d656a4aa7):/EFI/Microsoft/Boot/bootmgfw.ef
 ---
 ## 20. General Desktop & Utilities
 
-### 20.1 Functional Plasma desktop
-
+### Functional Plasma desktop
 
 ```bash
 pacman -S plasma-desktop plasma-login-manager plasma-pa \
     pipewire-alsa kscreen breeze-gtk kde-gtk-config kwallet-pam \
-    fastfetch power-profiles-daemon
+    fastfetch power-profiles-daemon lact
 ```
 
-### 20.2 Networking & firewall
-
+### Networking & firewall
 
 ```bash
 pacman -S networkmanager plasma-nm firewalld plasma-firewall 
 ```
 
-### 20.3 Applications
-
+### Applications
 
 ```bash
 pacman -S konsole dolphin ark kate gwenview
@@ -761,15 +640,13 @@ pacman -S firefox btop vlc kcalc okular
 pacman -S spectacle kinfocenter
 ```
 
-### 20.4 Enable the required system services
-
+### Enable the required system services
 
 ```bash
-systemctl enable NetworkManager.service firewalld.service plasmalogin.service power-profiles-daemon.service
+systemctl enable NetworkManager.service firewalld.service plasmalogin.service power-profiles-daemon.service lactd.service
 ```
 
-
->If you use Bluetooth, add:
+>If you use Bluetooth add:
 
 ```bash
 pacman -S bluez bluez-utils bluedevil
@@ -781,8 +658,7 @@ systemctl enable bluetooth.service
 
 Run the command that matches your hardware before rebooting.
 
-### 21.1 NVIDIA
-
+### NVIDIA
 
 ```bash
 pacman -S nvidia-open-dkms nvidia-utils 
@@ -795,24 +671,19 @@ pacman -S nvidia-open-dkms nvidia-utils
 > [!IMPORTANT]
 > For older GPUs, identify your model and select the matching package from the [ArchWiki NVIDIA page](https://wiki.archlinux.org/title/NVIDIA).
 
-### 21.2 INTEL
-
+### INTEL
 
 ```bash
 sudo pacman -S mesa vulkan-intel
 ```
 
-
-### 21.3 AMD
-
+### AMD
 
 ```bash
 sudo pacman -S mesa vulkan-radeon
 ```
 
-
-### 21.4 Virtual Machine
-
+### Virtual Machine
 
 ```bash
 sudo pacman -S mesa mesa-utils
@@ -822,18 +693,13 @@ sudo pacman -S mesa mesa-utils
 ---
 ## 22. Exit the chroot environment and reboot
 
-
 ```bash
 exit
 ```
 
-
-
 ```bash
 umount -R /mnt
 ```
-
-
 
 ```bash
 reboot
