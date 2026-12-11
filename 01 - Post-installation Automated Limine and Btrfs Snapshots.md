@@ -125,7 +125,7 @@ sudo snapper -c root get-config
 ## 5. Install limine-snapper-sync
 
 ```bash
-yay -S limine-snapper-sync
+yay -S --removemake limine-snapper-sync
 ```
 
 `limine-snapper` commands:
