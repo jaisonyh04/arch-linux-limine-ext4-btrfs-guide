@@ -847,5 +847,5 @@ reboot
 
 > [!important]
 > **Next step**
-> After booting into the installed system, follow the [post-installation guide](https://github.com/jaisonyh04/arch-linux-limine-ext4-btrfs-guide/blob/main/01%20-%20Post-install.md) to set up automatic Btrfs snapshots and add bootable snapshots to the Limine menu.
+> After booting into the installed system, follow the [post-installation guide](https://github.com/jaisonyh04/arch-linux-limine-ext4-btrfs-guide/blob/main/01%20-%20Post-installation%20Automated%20Limine%20and%20Btrfs%20Snapshots.md) to set up automatic Btrfs snapshots and add bootable snapshots to the Limine menu.
 
