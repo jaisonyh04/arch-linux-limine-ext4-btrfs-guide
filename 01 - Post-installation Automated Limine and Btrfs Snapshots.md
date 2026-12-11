@@ -5,7 +5,7 @@ Integrate bootable snapshots into the Limine boot menu using `limine-snapper-syn
 
 This setup enables system recovery after failed package updates or configuration changes while preserving the independent `@snapshots` subvolume and separate EXT4 `/home` filesystem.
 
-This guide picks up after you install Arch Linux with Btrfs for `/`, ext4 for `/home`, and Limine as the bootloader. 
+This guide continues from the [Arch Linux Installation Guide](https://github.com/jaisonyh04/arch-linux-limine-ext4-btrfs-guide) and assumes a working Arch Linux installation with Btrfs for `/`, EXT4 for `/home`, and Limine as the bootloader.
 
 ---
 ## 1. Verify the filesystem layout
